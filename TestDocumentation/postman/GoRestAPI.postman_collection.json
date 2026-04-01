@@ -1,0 +1,1007 @@
+{
+  "info": {
+    "_postman_id": "d3a01a5b-09f4-4e9f-bda5-277f37793593",
+    "name": "GoRest API",
+    "description": "# Collection for testing the GoRest API\n\nbase_url for every request: `https://gorest.co.in/public/v2/`",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "44310173",
+    "_collection_link": "https://go.postman.co/collection/44310173-d3a01a5b-09f4-4e9f-bda5-277f37793593?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Get the users list",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "2",
+                  "type": "text",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": "30",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "### Endpoint: `GET {base_url}/users`\n\nThis endpoint retrieves a list of users from the system. It is used to fetch user data, which includes various attributes associated with each user.\n\n#### Request\n\n- **Method**: GET\n    \n- **Headers**:\n    \n    - `Content-Type`: application/json\n        \n\n#### Response\n\n- **Status Code**: 200 OK\n    \n- **Content-Type**: application/json\n    \n\nThe response will be a JSON array containing user objects. Each user object has the following structure:\n\n``` json\n{\n  \"id\": 0,\n  \"name\": \"\",\n  \"email\": \"\",\n  \"gender\": \"\",\n  \"status\": \"\"\n}\n\n ```\n\n- **Fields**:\n    \n    - `id` (integer): The unique identifier for the user. The ID generates by system automatically.\n        \n    - `name` (string): The name of the user.\n        \n    - `email` (string): The email address of the user.\n        \n    - `gender` (string): The gender of the user.\n        \n    - `status` (string): The current status of the user (e.g., active, inactive).\n        \n\nThis endpoint does not require a request body, as it is a simple retrieval operation."
+          },
+          "response": []
+        },
+        {
+          "name": "Get a user",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}"
+              ]
+            },
+            "description": "### Get User Details\n\nThis endpoint retrieves detailed information about a specific user based on their unique identifier.\n\n**Endpoint:** `GET {base_url}/users/{user_id}`\n\n#### Request Parameters\n\n- `user_id` (path parameter): The unique identifier of the user whose details are to be fetched. This should be a valid user ID.\n    \n\n#### Response Structure\n\nOn a successful request, the response will contain the following fields:\n\n- `id`: The unique identifier of the user.\n    \n- `name`: The name of the user.\n    \n- `email`: The email address of the user.\n    \n- `created_at`: The timestamp indicating when the user was created.\n    \n- `updated_at`: The timestamp indicating the last update made to the user's details.\n    \n\n#### Example Response\n\n``` json\n{\n  \"id\": 12345,\n  \"name\": \"John Doe\",\n  \"email\": \"john.doe@example.com\",\n  \"created_at\": \"2021-01-01T00:00:00Z\",\n  \"updated_at\": \"2021-01-02T00:00:00Z\"\n}\n\n ```\n\nThis endpoint is essential for fetching user-specific information for various purposes, such as displaying user profiles or managing user-related functionalities in applications."
+          },
+          "response": []
+        },
+        {
+          "name": "Create a user",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"John Doe\",\r\n    \"email\": \"johndoemail@gmail.com\",\r\n    \"gender\": \"male\",\r\n    \"status\": \"active\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users"
+              ]
+            },
+            "description": "## Create User\n\nThis endpoint allows you to create a new user in the system.\n\n### Request Method\n\n`POST`\n\n### Endpoint\n\n### `POST {base_url}/users`\n\n### Request Parameters\n\nThe request body must be in JSON format and include the following parameters:\n\n- **name** (string): The name of the user. This is a required field.\n    \n- **email** (string): The email address of the user. This is a required field and must be unique.\n    \n- **gender** (string): The gender of the user. This is a required field and can be either \"male\" or \"female\".\n    \n- **status** (string): The status of the user. This is a required field and can be \"active\" or \"inactive\".\n    \n\n### Expected Response Format\n\nUpon successful creation of a user, the API will return a response in JSON format containing the details of the created user, including a unique user ID and the provided input data. The response will typically include:\n\n- **id** (integer): The unique identifier for the user.\n    \n- **name** (string): The name of the user.\n    \n- **email** (string): The email address of the user.\n    \n- **gender** (string): The gender of the user.\n    \n- **status** (string): The status of the user.\n    \n\n### Example Response\n\n``` json\n{\n    \"id\": 1,\n    \"name\": \"John\",\n    \"email\": \"john123@testmail.com\",\n    \"gender\": \"male\",\n    \"status\": \"active\"\n}\n\n ```\n\nEnsure that all required fields are provided in the request to avoid validation errors.\n\n---\n\nYou need to use your bearer authorization token in this request. You can get it on the GoRest website."
+          },
+          "response": []
+        },
+        {
+          "name": "Update a user",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"John Smith\",\r\n    \"email\": \"johnsmithmail@gmail.com\",\r\n    \"gender\": \"male\",\r\n    \"status\": \"inactive\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}"
+              ]
+            },
+            "description": "## Update User Information\n\nThis endpoint allows you to update the information of a specific user identified by their unique `user_id`. You can modify various attributes of the user such as their name, email, gender, and status.\n\n### Request\n\n- **Method**: PUT\n    \n- Endpoint: `{base_url}/users/{user_id}`\n    \n\n### Request Body\n\nThe request body should be in JSON format and must include the following parameters:\n\n- **name** (string): The name of the user.\n    \n- **email** (string): The email address of the user. This should be a valid email format.\n    \n- **gender** (string): The gender of the user. Acceptable values are typically \"male\", \"female\".\n    \n- **status** (string): The current status of the user. Values include \"active\" or \"inactive\".\n    \n\n### Example Request Body\n\n``` json\n{\n  \"name\": \"John\",\n  \"email\": \"john123@testmail.com\",\n  \"gender\": \"male\",\n  \"status\": \"active\"\n}\n\n ```\n\n### Response\n\nUpon a successful update, the API will respond with a status code indicating the success of the operation (e.g., 200 OK). The response will typically include the updated user information in JSON format, confirming the changes made.\n\n### Expected Response Structure\n\nThe response will generally contain the following fields:\n\n- **id** (string): The unique identifier of the user.\n    \n- **name** (string): The updated name of the user.\n    \n- **email** (string): The updated email of the user.\n    \n- **gender** (string): The updated gender of the user.\n    \n- **status** (string): The updated status of the user.\n    \n\n### Notes\n\n- Ensure that the `user_id` in the URL is valid and corresponds to an existing user.\n    \n- All fields in the request body should be provided in the correct format to avoid validation errors.\n    \n- You need to use your bearer authorization token in this request. You can get it on the GoRest website."
+          },
+          "response": []
+        },
+        {
+          "name": "Update a user partially",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Jane Doe\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}"
+              ]
+            },
+            "description": "### Update User Information\n\nThis endpoint allows you to update specific information for a user identified by their unique `user_id`.\n\n#### Request\n\n- **Method**: PATCH\n    \n- Endpoint: `{base_url}/users/{user_id}`\n    \n\n#### Request Body\n\nThe request body must be in JSON format and can include the following parameters:\n\n- **name** (string, optional): The name of the user.\n    \n- **email** (string, optional): The email address of the user. This should be a valid email format.\n    \n- **gender** (string, optional): The gender of the user. Acceptable values are typically \"male\", \"female\".\n    \n- **status** (string, optional): The current status of the user. Values include \"active\" or \"inactive\".\n    \n\nExample for the request body:\n\n``` json\n{\n    \"name\": \"James\"\n}\n\n ```\n\n#### Response\n\nUpon a successful request, the server will respond with a status code indicating the result of the operation. The expected response is typically a confirmation of the update, which may include the updated user information or a success message.\n\n#### Notes\n\n- Ensure that the `user_id` in the URL is valid and corresponds to an existing user in the system.\n    \n- All provided fields in the request body should be in the correct format to avoid validation errors.\n    \n- You need to use your bearer authorization token in this request. You can get it on the GoRest website."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a user",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}"
+              ]
+            },
+            "description": "## Delete User Endpoint\n\nThis endpoint allows you to delete a user from the system by specifying their unique user ID. It is a crucial operation for managing user accounts and ensuring that unwanted or inactive users are removed from the database.\n\n### Request\n\n- **Method:** DELETE\n    \n- Endpoint: `{base_url}/users/{user_id}`\n    \n\n#### Headers\n\n- **Authorization:** Bearer token (required) - This header must contain a valid authentication token to authorize the request.\n    \n\n### Request Body\n\nThis endpoint does not require a request body. The only required parameter is the `user_id` which should be included in the URL.\n\n### Response\n\nUpon successful deletion, the server will respond with:\n\n- **Status Code:** 204 No Content - Indicates that the user has been successfully deleted and there is no further information to return.\n    \n\nIn case of an error, the server may respond with a relevant status code and a message indicating the reason for the failure (e.g., 404 Not Found if the user does not exist).\n\n### Notes\n\n- Ensure that the `user_id` is valid and corresponds to an existing user in the system to avoid errors.\n    \n- This operation is irreversible; once a user is deleted, their data cannot be recovered."
+          },
+          "response": []
+        }
+      ],
+      "description": "## Requests for the Users module\n\nAuthorization: Bearer token required."
+    },
+    {
+      "name": "Posts",
+      "item": [
+        {
+          "name": "Get all posts",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "{{base_url}}/posts",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "posts"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "2",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": "50",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "## Get Posts\n\nThis endpoint retrieves a list of posts from the server. It is useful for fetching all available posts.\n\n### Request Parameters\n\nThis is a **GET** request and does not require any input parameters. However, you may include optional query parameters to filter or paginate the results based on your needs.\n\n### Request Headers\n\n- **Content-Type**: `application/json`\n    \n- **Authorization**: Bearer token (read the posts folder documentation)\n    \n\n### Response Structure\n\nThe response will be in JSON format and will include an array of post objects. Each post object typically contains the following fields:\n\n- **id**: Unique identifier for the post.\n    \n- **user_id**: Unique identifier of the user who created the post\n    \n- **title**: Title of the post.\n    \n- body: Main content of the post.\n    \n\n### Example Response\n\n``` json\n[\n    {\n        \"id\": 238257,\n        \"user_id\": 8106645,\n        \"title\": \"Dicta et conatus aspicio tantillus testimonium currus vulpes.\",\n        \"body\": \"Vesco correptius voluptatem. Vorax est animus. Turba defessus stella. Delinquo delego turpe. Turpe tactus tego. Allatus annus tibi. Vero amplexus stillicidium. Patria demitto utor. Antiquus socius conicio. Vigor hic cetera. Custodia appello alius. Nihil officia exercitationem. Atqui defendo vinitor. Vitium cum autem. Ex attero tenetur. Bardus dolores ultra. In tenetur deinde. Constans admiratio vis. Carpo dedico eos.\"\n    },\n    {\n        \"id\": 238256,\n        \"user_id\": 8106643,\n        \"title\": \"Aedificium desolo torrens soluta asper non caput ustilo.\",\n        \"body\": \"Reprehenderit decipio tero. Umquam vitiosus coepi. Tum ter stipes. Caterva solutio ad. Paens triumphus voveo. Iure quod via. Colligo adficio vilis. Peior apto timor. Bardus deinde triumphus. Cicuta qui viriliter.\"\n    }\n]\n\n ```\n\n### Usage\n\nTo use this endpoint, simply send a GET request to the /posts endpoint."
+          },
+          "response": []
+        },
+        {
+          "name": "Get a single post",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/posts/{{post_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "posts",
+                "{{post_id}}"
+              ]
+            },
+            "description": "### Get Post by ID\n\nThis endpoint retrieves a specific post based on the provided `post_id`. It is a simple HTTP GET request that allows users to access the details of a post, including its title and body content.\n\n### Request Headers\n\n- **Authorization**: Bearer token (read the posts folder documentation)\n    \n\n#### Request\n\n- **Method**: GET\n    \n- **URL**: `{base_url}/posts/{post_id}`\n    \n- **Path Parameter**:\n    \n    - `post_id` (integer): The unique identifier of the post you wish to retrieve\n        \n\n#### Response\n\nOn a successful request, the server responds with a status code of `200` and the following JSON structure:\n\n``` json\n{\n  \"id\": 0,\n  \"user_id\": 0,\n  \"title\": \"\",\n  \"body\": \"\"\n}\n\n ```\n\n- **Response Fields**:\n    \n    - `id` (integer): The unique identifier of the post.\n        \n    - `user_id` (integer): The identifier of the user who created the post.\n        \n    - `title` (string): The title of the post.\n        \n    - `body` (string): The content body of the post.\n        \n\nThis endpoint is useful for fetching detailed information about a specific post."
+          },
+          "response": []
+        },
+        {
+          "name": "Get all user's posts",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}/posts",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}",
+                "posts"
+              ]
+            },
+            "description": "## Get User Posts\n\nThis endpoint retrieves a list of posts associated with a specific user.\n\n### Request Method\n\n- **GET**\n    \n\n### Endpoint\n\n- `{base_url}/users/{user_id}/posts`\n    \n\n### Path Parameters\n\n- `user_id` (required): The unique identifier of the user whose posts you want to retrieve.\n    \n\n### Request Headers\n\n- **Content-Type**: `application/json`\n    \n- **Authorization**: Bearer token (read the posts folder documentation)\n    \n\n### Expected Response\n\n- **Status Code**: 200 OK\n    \n- **Content-Type**: application/json\n    \n- **Response Format**: An array of post objects, where each object contains:\n    \n    - `id`: The unique identifier for the post.\n        \n    - `user_id`: The identifier of the user who created the post.\n        \n    - `title`: The title of the post.\n        \n    - `body`: The content of the post.\n        \n\nExample Response:\n\n``` json\n[\n  {\n    \"id\": 0,\n    \"user_id\": 0,\n    \"title\": \"\",\n    \"body\": \"\"\n  }\n]\n\n ```\n\nThis response structure allows clients to easily access and display the posts associated with the specified user."
+          },
+          "response": []
+        },
+        {
+          "name": "Create a post",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"title\": \"title of the post\",\r\n    \"body\": \"description of the post\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}/posts",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}",
+                "posts"
+              ]
+            },
+            "description": "## Create Post for User\n\nThis endpoint allows you to create a new post for a specific user by sending a POST request to the `{base_url}/users/{user_id}/posts` endpoint.\n\n### Request\n\n- **Method**: POST\n    \n- **Endpoint**: `{base_url}/users/{user_id}/posts`\n    \n\n#### Request Headers\n\n- **Authorization**: Bearer token\n    \n\n#### Request Body\n\nThe request body must be in JSON format and include the following parameters:\n\n- **title** (string): The title of the post.\n    \n- **body** (string): The content of the post.\n    \n\n**Example Request Body:**\n\n``` json\n{\n  \"title\": \"Test title\",\n  \"body\": \"test post\"\n}\n\n ```\n\n### Response\n\nUpon successful creation of the post, the API will return a response with a status code of `201 Created`. The response will include the following structure:\n\n- **id** (integer): The unique identifier for the newly created post.\n    \n- **user_id** (integer): The ID of the user to whom the post belongs.\n    \n- **title** (string): The title of the post.\n    \n- **body** (string): The content of the post.\n    \n\n**Example Response:**\n\n``` json\n{\n  \"id\": 0,\n  \"user_id\": 0,\n  \"title\": \"\",\n  \"body\": \"\"\n}\n\n ```\n\nThis endpoint is essential for users to create and manage their posts effectively."
+          },
+          "response": []
+        },
+        {
+          "name": "Update a post",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"title\": \"New title of the post\",\r\n    \"body\": \"New description of the post\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/posts/{{post_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "posts",
+                "{{post_id}}"
+              ]
+            },
+            "description": "## Update Post\n\nThis endpoint allows you to update an existing post identified by the `post_id`. You need to send a PUT request to the specified URL with the necessary data in the request body.\n\n## Endpoint\n\n`PUT {base_url}/posts/{post_id}`\n\n### Request Headers\n\n- **Authorization**: Bearer token (read the posts folder documentation)\n    \n\n### Request Parameters\n\n- **title** (string): The new title for the post.\n    \n- **body** (string): The updated content of the post.\n    \n\n### Request Body Example\n\n``` json\n{\n  \"title\": \"Test1\",\n  \"body\": \"test\"\n}\n\n ```\n\n### Response\n\nOn a successful update, the server will respond with a status code of `200` and a JSON object containing the following fields:\n\n- **id** (integer): The unique identifier of the post.\n    \n- **user_id** (integer): The identifier of the user who owns the post.\n    \n- **title** (string): The updated title of the post.\n    \n- **body** (string): The updated content of the post.\n    \n\n### Response Example\n\n``` json\n{\n\n  \"id\": 0,\n  \"user_id\": 0,\n  \"title\": \"\",\n  \"body\": \"\"\n}\n\n ```\n\n### Notes\n\n- Ensure that the `post_id` in the URL corresponds to an existing post.\n    \n- The response will return the updated values for `title` and `body`, along with the post's `id` and `user_id`.\n    \n- If the update is unsuccessful, appropriate error messages will be returned based on the validation rules."
+          },
+          "response": []
+        },
+        {
+          "name": "Update a post partially",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"body\": \"This is an updated post content\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/posts/{{post_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "posts",
+                "{{post_id}}"
+              ]
+            },
+            "description": "# Update Post partially\n\nThis endpoint allows you to update an existing post by its ID. It uses the HTTP PATCH method to modify specific fields of the post resource.\n\n## Endpoint\n\n`PATCH {base_url}/posts/{post_id}`\n\n### Request Headers\n\n- **Authorization**: Bearer token\n    \n\n### Request Body\n\nThe request body should be in JSON format and can include the following parameter:\n\n- **title** (string): The new title for the post. This is an optional field that updates the title of the specified post.\n    \n- body (string): The new body for the post. This is an optional field that updates the body of the specified post.\n    \n\n**Example Request Body:**\n\n``` json\n{\n  \"title\": \"Updated Title\"\n}\n\n ```\n\n## Response\n\nUpon a successful request, the server responds with a status code of `200` and returns a JSON object containing the updated post details. The response will include the following fields:\n\n- **title** (string): The title of the post after the update.\n    \n- **id** (integer): The unique identifier of the post.\n    \n- **user_id** (integer): The ID of the user who created the post.\n    \n- **body** (string): The body of the post after the update.\n    \n\n**Example Response:**\n\n``` json\n{\n  \"id\": 1,\n  \"user_id\": 123,\n  \"title\": \"Updated Title\",\n  \"body\": \"This is the body of the post.\"\n}\n\n ```\n\n### Notes\n\n- Ensure that the `post_id` in the URL corresponds to an existing post.\n    \n- The request body can include only the fields that need to be updated; other fields will remain unchanged.\n    \n- If the update is successful, the response will reflect the updated title and other post details."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a post",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/posts/{{post_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "posts",
+                "{{post_id}}"
+              ]
+            },
+            "description": "## DELETE /posts/{{post_id}}\n\nThis endpoint is used to delete a specific post identified by the `post_id`. Upon successful deletion, the server will respond with a status code indicating the outcome of the request.\n\n### Request Format\n\n- **Method**: `DELETE`\n    \n- **URL**: `{base_url}/posts/{post_id}`\n    \n\n### Request Headers\n\n- **Authorization**: Bearer token\n    \n\n### Response Format\n\n- **Status Code**: `204 No Content`\n    \n    - This indicates that the request was successful and that there is no content to return.\n        \n\nThe response body will not contain any content, but the header indicates the format expected if there were content.\n\n### Summary\n\nThis DELETE request will remove the post from the server. Ensure that the `post_id` is valid and corresponds to an existing post. A successful deletion will return a 204 status with no content in the response body."
+          },
+          "response": []
+        }
+      ],
+      "description": "## Requests for the Posts module\n\nAuthorization: Bearer token required."
+    },
+    {
+      "name": "Comments",
+      "item": [
+        {
+          "name": "Get the comments",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/comments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "comments"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "2",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": "50",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "### Get Comments\n\nThis endpoint retrieves a list of comments from the server. Authorization is required.\n\n#### Request Method\n\n- **GET**\n    \n\n#### Endpoint\n\n- `{{base_url}}/comments`\n    \n\n#### Expected Response Format\n\nThe response will be in JSON format, containing an array of comment objects. Each comment object typically includes properties such as:\n\n- `id`: Unique identifier for the comment.\n    \n- `post_id`: Identifier for the post to which the comment belongs.\n    \n- `name`: Name of the commenter.\n    \n- `email`: Email of the commenter.\n    \n- `body`: The content of the comment.\n    \n\nThe response will provide a comprehensive list of comments available on the server."
+          },
+          "response": []
+        },
+        {
+          "name": "Get a single comment",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/comments/{{comment_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "comments",
+                "{{comment_id}}"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": null,
+                  "description": "parameter for pagination, min value is 1, max value is 100",
+                  "type": "text",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": null,
+                  "description": "parameter for displaying specified amount of objects on the page, min value is 1, max value is 100",
+                  "type": "text",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "## Get Comment by ID\n\nThis endpoint retrieves a specific comment based on the provided comment ID. Authorization is required.\n\n### Request\n\n**Request Method: GET**\n\n- `comment_id`: The unique identifier of the comment you wish to retrieve. This parameter is required.\n    \n\n### Response\n\nOn a successful request, the response will contain the details of the requested comment, including:\n\n- `id`: The unique identifier of the comment.\n    \n- `post_id`: The ID of the post to which the comment belongs.\n    \n- `name`: The name of the commenter.\n    \n- `email`: The email of the commenter.\n    \n- `body`: The content of the comment.\n    \n\n### Notes\n\n- Ensure that the `comment_id` provided exists; otherwise, the response may indicate that the comment was not found.\n    \n- This endpoint is useful for fetching individual comments for display or further processing."
+          },
+          "response": []
+        },
+        {
+          "name": "Get all comments in post",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/posts/{{post_id}}/comments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "posts",
+                "{{post_id}}",
+                "comments"
+              ]
+            },
+            "description": "### Get Comments for a Post\n\nThis endpoint retrieves a list of comments associated with a specific post identified by `post_id`. It is useful for fetching user feedback or discussions related to the content of the post. Authorization is required.\n\n#### Request\n\n- **Method**: GET\n    \n- `post_id` (required): The unique identifier of the post for which comments are being requested.\n    \n\n#### Response\n\nOn a successful request, the API returns a response with a status code of `200` and a content type of `application/json`. The response body contains an array of comment objects, each structured as follows:\n\n- **id**: The unique identifier for the comment.\n    \n- **post_id**: The identifier of the post to which the comment belongs.\n    \n- **name**: The name of the commenter.\n    \n- **email**: The email address of the commenter.\n    \n- **body**: The content of the comment.\n    \n\nThis structure allows clients to easily parse and display comments related to the specified post."
+          },
+          "response": []
+        },
+        {
+          "name": "Create a comment",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"John\",\r\n    \"email\": \"johnmail@gmail.com\",\r\n    \"body\": \"comment text here\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/posts/{{post_id}}/comments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "posts",
+                "{{post_id}}",
+                "comments"
+              ]
+            },
+            "description": "### Add a Comment to a Post\n\nThis endpoint allows users to add a comment to a specific post identified by `post_id`. By sending a POST request to `{base_url}/posts/{post_id}/comments`, users can submit their comments, which will be associated with the specified post. `post_id` must be valid. Authorization is required.\n\n#### Request Parameters\n\nThe request body must be in JSON format and should include the following parameters:\n\n- **name** (string): The name of the commenter.\n    \n- **email** (string): The email address of the commenter.\n    \n- **body** (string): The content of the comment.\n    \n\nExample of the request body:\n\n``` json\n{\n  \"name\": \"Mrs. Rajinder Varma\",\n  \"email\": \"rajinder_mrs_varma@johnson-mur ...\",\n  \"body\": \"test comment\"\n}\n\n ```\n\n#### Response Structure\n\nUpon a successful request, the API will return a response with the following structure:\n\n- **id** (integer): The unique identifier for the newly created comment.\n    \n- **post_id** (integer): The identifier of the post to which the comment was added.\n    \n- **name** (string): The name of the commenter (echoed back).\n    \n- **email** (string): The email address of the commenter (echoed back).\n    \n- **body** (string): The content of the comment (echoed back).\n    \n\nThe response will have a status code of `201 Created` indicating that the comment was successfully added.\n\nExample of the response:\n\n``` json\n{\n  \"id\": 0,\n  \"post_id\": 0,\n  \"name\": \"\",\n  \"email\": \"\",\n  \"body\": \"\"\n}\n\n ```\n\nThis endpoint is essential for enabling user interaction with posts by allowing them to express their thoughts and feedback through comments."
+          },
+          "response": []
+        },
+        {
+          "name": "Update a comment",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Joe Smith\",\r\n    \"email\": \"joesmith@gmail.com\",\r\n    \"body\": \"this is a test comment\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/comments/{{comment_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "comments",
+                "{{comment_id}}"
+              ]
+            },
+            "description": "### Update Comment\n\nThis endpoint allows you to update an existing comment identified by the `comment_id`. It is a `PUT` request that modifies the details of a specific comment in the system. Authorization is required.\n\n#### Request Format\n\n- **Method**: PUT\n    \n\n#### Request Body\n\nThe request body must be in JSON format and include the following parameters:\n\n- **name** (string): The name of the person making the comment.\n    \n- **email** (string): The email address of the commenter.\n    \n- **body** (string): The content of the comment being updated.\n    \n\nExample of a request body:\n\n``` json\n{\n  \"name\": \"Mrs. Rajinder Varma\",\n  \"email\": \"rajinder_mrs_varma@johnson-mur ...\",\n  \"body\": \"updated comment\"\n}\n\n ```\n\n#### Response Structure\n\nUpon a successful update, the response will return a status code of `200` and a JSON object containing the following fields:\n\n- **id** (integer): The unique identifier of the comment.\n    \n- **post_id** (integer): The identifier of the post to which the comment belongs.\n    \n- **name** (string): The updated name of the commenter.\n    \n- **email** (string): The updated email address of the commenter.\n    \n- **body** (string): The updated content of the comment.\n    \n\nExample of a successful response:\n\n``` json\n{\n  \"id\": 0,\n  \"post_id\": 0,\n  \"name\": \"\",\n  \"email\": \"\",\n  \"body\": \"\"\n}\n\n ```\n\n### Notes\n\n- Ensure that the `comment_id` in the URL corresponds to an existing comment for the update to be successful."
+          },
+          "response": []
+        },
+        {
+          "name": "Update a comment partially",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"new1email@gmail.com\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/comments/{{comment_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "comments",
+                "{{comment_id}}"
+              ]
+            },
+            "description": "# Update Comment\n\nThis endpoint allows you to update an existing comment identified by its `comment_id`. By sending a PATCH request to the specified URL, you can modify the content of the comment. Authorization is required.\n\n## Request\n\n**Method:** PATCH\n\n### Request Body\n\nThe request body must be in JSON format and include the following parameter:\n\n- **name** (string, optional): The name of the person making the comment.\n    \n- **email** (string, optional): The email address of the commenter.\n    \n- **body** (string, optional): The updated content of the comment.\n    \n\n### Example Request\n\n``` json\n{\n  \"body\": \"updated comment 2\"\n}\n\n ```\n\n## Response\n\nOn a successful update, the response will return a status code of `200` and a JSON object containing the following fields:\n\n- **id** (integer): The unique identifier of the comment.\n    \n- **post_id** (integer): The identifier of the post associated with the comment.\n    \n- **name** (string): The name of the commenter.\n    \n- **body** (string): The content of the comment.\n    \n- **email** (string): The email of the commenter.\n    \n\n### Example Response\n\n``` json\n{\n  \"body\": \"\",\n  \"id\": 0,\n  \"post_id\": 0,\n  \"name\": \"\",\n  \"email\": \"\"\n}\n\n ```\n\n## Notes\n\n- Ensure that the `comment_id` is valid and corresponds to an existing comment."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a comment",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/comments/{{comment_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "comments",
+                "{{comment_id}}"
+              ]
+            },
+            "description": "## Delete Comment\n\nThis endpoint allows you to delete a specific comment identified by its unique `comment_id`. Authorization is required.\n\n### Request\n\n- **Method**: DELETE\n    \n\n#### Path Parameters\n\n- `comment_id` (string): The unique identifier of the comment that you wish to delete.\n    \n\n### Expected Response\n\n- **Status Code**: 204 No Content\n    \n\nA successful request will return a 204 status code indicating that the comment has been successfully deleted. No content will be returned in the response body.\n\n### Notes\n\n- This action is irreversible; once a comment is deleted, it cannot be recovered."
+          },
+          "response": []
+        }
+      ],
+      "description": "## Requests for the Comments module\n\nAuthorization: Bearer token required."
+    },
+    {
+      "name": "Todos",
+      "item": [
+        {
+          "name": "Get all TODOs",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/todos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "todos"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "2",
+                  "description": "pagination parameter",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": "30",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "**Purpose:**\nFetches a list of all TODO items from the GoRest API.\n\n**Endpoint:**\n`GET {base_url}/todos`\n\n**Authentication:**\nRequires a valid Bearer token. The token should be provided via the `token` environment variable and is typically included in the `Authorization` header as `Bearer <token>`.\n\n**Query Parameters:**\nThis endpoint does not require any query parameters by default. However, pagination or filtering may be supported depending on the API implementation (refer to GoRest API documentation for advanced usage).\n\n**Expected Response:**\nReturns a JSON array of TODO objects. Each object typically contains:\n- `id`: Unique identifier for the TODO\n- `user_id`: ID of the user who owns the TODO\n- `title`: Title or description of the TODO\n- `due_on`: Due date for the TODO (ISO 8601 format)\n- `status`: Status of the TODO (e.g., `pending`, `completed`)\n\n**Notes:**\n- Ensure the `base_url` and `token` variables are set in your active environment.\n- The response will have a status code of 200 on success.\n- If authentication fails or the token is missing/invalid, a 401 Unauthorized error will be returned."
+          },
+          "response": []
+        },
+        {
+          "name": "Get a single TODO",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/todos/{{todo_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "todos",
+                "{{todo_id}}"
+              ]
+            },
+            "description": "Retrieves the details of a single TODO item by its unique identifier.\n\n**Purpose:**  \nUse this request to fetch information about a specific TODO from the GoRest API.\n\n**Path Variables:**\n\n- `todo_id` (required): The unique ID of the TODO item you want to retrieve. Replace this variable in the URL with the desired TODO's ID.\n    \n\n**Authentication:**  \nRequires a valid Bearer token. The token should be provided via the `token` environment variable and is typically included in the `Authorization` header as `Bearer` .\n\n**Expected Response:**  \nA successful response (HTTP 200) returns a JSON object containing the TODO's details, including:\n\n- `id`: The TODO's unique identifier\n    \n- `user_id`: The ID of the user who owns the TODO\n    \n- `title`: The title or description of the TODO\n    \n- `due_on`: The due date for the TODO (ISO 8601 format)\n    \n- `status`: The current status (e.g., pending, completed)\n    \n\nUse this endpoint to view or verify the details of a specific TODO item."
+          },
+          "response": []
+        },
+        {
+          "name": "Get all TODOs of a user",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}/todos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}",
+                "todos"
+              ]
+            },
+            "description": "### Get All TODOs of a User\n\n**Purpose:**  \nThis request retrieves all TODO items associated with a specific user. It is useful for listing tasks, managing user assignments, or displaying a user's task dashboard.\n\n**Request URL Structure:**\n\n```\nGET {base_url}/users/{user_id}/todos\n\n ```\n\n- `{base_url}`: The base URL for the API (set in your environment variables).\n    \n- `{user_id}`: The unique identifier of the user whose TODOs you want to fetch (set in your environment variables).\n    \n\n**Authentication:**  \nRequires a valid Bearer token. The token should be provided via the `token` environment variable and is typically included in the `Authorization` header as `Bearer` .\n\n**Expected Response:**\n\n- **Status Code:** `200 OK`\n    \n- **Body:** A JSON array of TODO objects. Each object contains:\n    \n    - `id` (integer): Unique identifier for the TODO item.\n        \n    - `user_id` (integer): ID of the user who owns the TODO.\n        \n    - `title` (string): Description or title of the TODO.\n        \n    - `due_on` (string, ISO 8601 date): Due date for the TODO.\n        \n    - `status` (string): Status of the TODO (e.g., `pending`, `completed`).\n        \n\n**Example Response:**\n\n``` json\n[\n  {\n    \"id\": 92617,\n    \"user_id\": 8209744,\n    \"title\": \"Dens vulticulus deserunt voco accipio so...\",\n    \"due_on\": \"2025-11-24T00:00:00.000+05:30\",\n    \"status\": \"completed\"\n  }\n]\n\n ```\n\n**Important Notes:**\n\n- Ensure that the `user_id` variable is set to the correct user before sending the request.\n    \n- The response may be an empty array if the user has no TODOs.\n    \n- Use this endpoint to display or manage all tasks for a specific user"
+          },
+          "response": []
+        },
+        {
+          "name": "Create a TODO",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"title\": \"TODO title\",\r\n    \"due_on\": \"2026-10-27T14:30:00Z\",\r\n    \"status\": \"pending\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}/todos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}",
+                "todos"
+              ]
+            },
+            "description": "Creates a new TODO item for a specific user.\n\n**Purpose:**  \nThis POST request adds a TODO to the user's list.\n\n**URL Parameters:**\n\n- `base_url`: The base URL of the API (set in your environment).\n    \n- `user_id`: The unique identifier of the user for whom the TODO is being created.\n    \n\n**Authentication:**  \nRequires a valid Bearer token. The token should be provided via the `token` environment variable and is typically included in the `Authorization` header as `Bearer` .\n\n**Request Body (JSON):**\n\n- `title` (string, required): The title or description of the TODO.\n    \n- `due_on` (string, required): The due date for the TODO in ISO 8601 format (e.g., `2025-12-24T00:00:00.000+05:30`).\n    \n- `status` (string, required): The status of the TODO (e.g., `pending`).\n    \n\n**Typical Successful Response:**\n\n- Status: `201 Created`\n    \n- Body: Returns the created TODO object, including its `id`, `user_id`, `title`, `due_on`, and `status` fields."
+          },
+          "response": []
+        },
+        {
+          "name": "Update a TODO fully",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"title\": \"TODO title 1\",\r\n    \"due_on\": \"2026-12-31T13:00:00Z\",\r\n    \"status\": \"completed\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/todos/{{todo_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "todos",
+                "{{todo_id}}"
+              ]
+            },
+            "description": "## Update a TODO Item\n\nThis request fully updates an existing TODO item\n\n### Purpose\n\nUse this endpoint to modify all properties of a specific TODO item. The request replaces the current values with the new values provided in the request body.\n\n### URL Structure\n\n```\nPUT {base_url}/todos/{todo_id}\n\n ```\n\n- `{base_url}`: The base URL for the API (set in your environment).\n    \n- `{todo_id}`: The unique identifier of the TODO item to update.\n    \n\n**Authentication:**  \nRequires a valid Bearer token. The token should be provided via the `token` environment variable and is typically included in the `Authorization` header as `Bearer` .\n\n### Request Body\n\nSend a JSON object with the following fields:\n\n- `title` (string, required): The new title for the TODO item.\n    \n- `due_on` (string, required): The due date and time in ISO 8601 format (e.g., `2025-12-31T00:00:00.000+05:30`).\n    \n- `status` (string, required): The status of the TODO item. Typical values are `pending` or `completed`.\n    \n\n**Example:**\n\n``` json\n{\n  \"title\": \"new todo title\",\n  \"due_on\": \"2025-12-31T00:00:00.000+05:30\",\n  \"status\": \"completed\"\n}\n\n ```\n\n### Expected Response\n\nA successful update returns status code `200 OK` and a JSON object representing the updated TODO item:\n\n- `id` (integer): The unique identifier of the TODO item.\n    \n- `user_id` (integer): The ID of the user who owns the TODO.\n    \n- `title` (string): The updated title.\n    \n- `due_on` (string): The updated due date and time.\n    \n- `status` (string): The updated status.\n    \n\n**Example Response:**\n\n``` json\n{\n  \"id\": 92654,\n  \"user_id\": 8209744,\n  \"title\": \"new todo title\",\n  \"due_on\": \"2025-12-31T00:00:00.000+05:30\",\n  \"status\": \"completed\"\n}\n\n ```"
+          },
+          "response": []
+        },
+        {
+          "name": "Update a TODO partially",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"title\": \"Updated TODO title\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/todos/{{todo_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "todos",
+                "{{todo_id}}"
+              ]
+            },
+            "description": "**Purpose:**  \nThis request partially updates an existing TODO item for a user in the GoRest API. Use this endpoint to modify one or more fields of a TODO without replacing the entire resource.\n\n**Endpoint:**  \n`{base_url}/todos/{todo_id}`\n\n- `{base_url}`: The base URL for the GoRest API (set in your environment).\n    \n- `{todo_id}`: The unique identifier of the TODO item to update.\n    \n\n**HTTP Method:**  \nPATCH\n\n**Request Body:**\n\n- Format: JSON\n    \n\n``` json\n{\n    \"title\": \"patched title\"\n}\n\n ```\n\n- You can include any updatable fields (e.g., `title`, `due_on`, `status`). Only the provided fields will be updated.\n    \n\n**Expected Response:**\n\n- Status: `200 OK` on success\n    \n\n``` json\n{\n    \"id\": 100928,\n    \"user_id\": 8383563,\n    \"title\": \"patched title\",\n    \"due_on\": \"2025-12-31T00:00:00.000+05:30\",\n    \"status\": \"pending\"\n}\n\n ```\n\n- The response contains the updated TODO object with all its fields.\n    \n\n**Note:**  \nAuthentication is required. The token should be provided via the `token` environment variable and is typically included in the `Authorization` header as `Bearer` ."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a TODO",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/todos/{{todo_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "todos",
+                "{{todo_id}}"
+              ]
+            },
+            "description": "Deletes a TODO item by its unique ID.\n\n**Purpose:**  \nRemoves a specific TODO item from the system.\n\n**URL Structure:**  \n`{base_url}/todos/{todo_id}`\n\n- `{base_url}`: The base URL of the API.\n    \n- `{todo_id}`: The unique identifier of the TODO item to delete.\n    \n\n**Authentication:**  \nRequires a valid Bearer token. The token should be provided via the `token` environment variable and is typically included in the `Authorization` header as `Bearer` .\n\n**Request Body:**  \nNo request body is required for this operation."
+          },
+          "response": []
+        }
+      ],
+      "description": "## Requests for the Todos module\n\nAuthorization: Bearer token required."
+    }
+  ]
+}
