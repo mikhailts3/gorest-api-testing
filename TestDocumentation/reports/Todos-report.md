@@ -11,9 +11,9 @@ Base URL: `https://gorest.co.in/public/v2`
 
 The following endpoints of the todos module (/todos) were tested:
 
-- `GET /todos` — Retrieve a list of all TODOs
+- `GET /todos` — Retrieve a list of TODOs
 - `GET /todos/{todo_id}` — Retrieve a TODO by ID
-- `GET /users/{user_id}/todos` — Retrieve a list of all TODOs for a user
+- `GET /users/{user_id}/todos` — Retrieve a list of TODOs for the user
 - `POST /users/{user_id}/todos` — Create a TODO
 - `PUT /todos/{todo_id}` — Update a TODO (full update)
 - `PATCH /todos/{todo_id}` — Update a TODO (partial update)

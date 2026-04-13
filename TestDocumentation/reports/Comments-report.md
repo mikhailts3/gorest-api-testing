@@ -11,9 +11,9 @@ Base URL: `https://gorest.co.in/public/v2`
 
 The following endpoints of the comments module (/comments) were tested:
 
-- `GET /comments` — Retrieve a list of all comments
+- `GET /comments` — Retrieve a list of comments
 - `GET /comments/{comment_id}` — Retrieve a comment by ID
-- `GET /posts/{post_id}/comments` — Retrieve a list of all comments for a post
+- `GET /posts/{post_id}/comments` — Retrieve a list of comments for the post
 - `POST /posts/{post_id}/comments` — Create a comment
 - `PUT /comments/{comment_id}` — Update a comment (full update)
 - `PATCH /comments/{comment_id}` — Update a comment (partial update)

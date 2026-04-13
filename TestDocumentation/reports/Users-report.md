@@ -11,7 +11,7 @@ Base URL: `https://gorest.co.in/public/v2`
 
 The following endpoints of the Users module (/users) were tested:
 
-- `GET /users` — Retrieve a list of all users
+- `GET /users` — Retrieve a list of users
 - `GET /users/{user_id}` — Retrieve a user by ID
 - `POST /users` — Create a user
 - `PUT /users/{user_id}` — Update a user (full update)

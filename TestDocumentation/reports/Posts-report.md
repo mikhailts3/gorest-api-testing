@@ -11,9 +11,9 @@ Base URL: `https://gorest.co.in/public/v2`
 
 The following endpoints of the Posts module (/posts) were tested:
 
-- `GET /posts` — Get all posts
-- `GET /posts/{post_id}` — Get a single post by ID
-- `GET /users/{user_id}/posts` — Get all posts for a specified user
+- `GET /posts` — Retrieve a list of posts
+- `GET /posts/{post_id}` — Retrieve a post by ID
+- `GET /users/{user_id}/posts` — Retrieve a list of posts for the user
 - `POST /users/{user_id}/posts` — Create a post
 - `PUT /posts/{post_id}` — Update a post (full update)
 - `PATCH /posts/{post_id}` — Update a post (partial update)
