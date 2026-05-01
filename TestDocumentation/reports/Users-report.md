@@ -41,8 +41,8 @@ Additional testing includes:
 
 **Users regression testing:**
 - Total tests: 48
-- Tests passed: 31
-- Tests failed: 17
+- Tests passed: 32
+- Tests failed: 16
 - Tests skipped: 0
 
 ---
