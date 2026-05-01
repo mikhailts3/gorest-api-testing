@@ -1,6 +1,6 @@
 # GoRest API Testing Project
 
-**This project contains test artifacts for testing the GoRest API.**
+**This project contains test artifacts for testing the GoRest API, including both manual test documentation and automated tests.**
 
 The goal of the project was to practice API testing, build a portfolio, and document the testing process in a simple and structured way.
 ## About the project
@@ -8,6 +8,8 @@ The goal of the project was to practice API testing, build a portfolio, and docu
 **GoRest is a public testing API service, so it is not a real production system. Because of that, some tests that would normally exist in a real application may not be available here.**
 
 The project was tested using a black-box approach. The expected behavior was defined using the information on [GoRest API site](https://gorest.co.in/), common sense, and sometimes AI-assisted analysis of the API behavior.
+
+After completing manual testing and creating test documentation, smoke and regression tests were automated using Python.
 ## What was tested
 
 **Base URL for all requests**: https://gorest.co.in/public/v2
@@ -26,8 +28,6 @@ If you want to send a request to the service, it is important to obtain authoriz
 - **Smoke testing** - Basic verification of critical core functionality
 
 Feature and regression testing checklists include both positive and negative tests.
-
-For example, positive tests cover scenarios such as happy paths, boundary values, API response validation, while negative tests focus on invalid input, error handling and other situations where the API should return an error.
 ## Testing approach
 
 **Checklists are the main test artifact used in this project**. Expected results were added to make the checklists easier to use and to make test flow more understandable.
@@ -47,13 +47,14 @@ The regression checklists were built from the feature tests. There are 4 regress
 **Smoke testing**
 
 Smoke testing checklist covers critical core functionality such as CRUD operations. There is one smoke testing checklist for the whole project, and it covers all 4 modules (Users, Posts, Comments, Todos)
-## Tools used
 
-**The following tools were used during the project:**
-- **Postman** - Manual API testing
-- **Google Sheets** - Test documentation, including smoke, feature and regression testing checklists 
-- **Jira** - Bug reporting
-- **Confluence** - Test documentation and test summary reports
+**Automated testing**
+
+Automated tests were implemented based on smoke and regression checklists.
+- Some tests from checklists were split into multiple autotests for better coverage and test stability
+- Some autotests combine multiple tests from checklists using parametrization
+
+Allure titles and descriptions are also based on checklists for traceability. You can read more about autotests in `autotests` folder.
 ## Structure
 
 **Checklists**
@@ -73,14 +74,37 @@ Test summary reports describe how each module was tested, how many tests passed/
 **Postman collection**
 
 My postman collection contains the requests used during API testing. Also, each request includes a description for convenience. Mostly, these descriptions were generated using Postbot (built-in AI tool in Postman) and then slightly edited. They are included mainly as helper notes and should not be considered formal API documentation. Collection is stored in `TestDocumentation/postman` folder.
+
+**Autotests**
+
+`autotests` folder contains python-based automated tests. Main components:
+- API clients for each module (users, posts, comments, todos)
+- Tests (smoke and regression)
+- Utilities (payload and header builders, assertions)
+- Essential fixtures for tests
+
+You can read more about autotests in `autotests` folder.
+## Tools used
+
+**Manual testing:**
+- **Postman** - Manual API testing
+- **Google Sheets** - Test documentation, including smoke, feature and regression testing checklists 
+- **Jira** - Bug reporting
+- **Confluence** - Test documentation and test summary reports
+
+**Automated testing:**
+- **pytest** - testing framework
+- **requests** - HTTP client for API interaction
+- **allure** - test reporting
+- **faker, lorem-text** - test data generation libraries
 ## Notes
 
 Checklists were originally created in Google Sheets, because of that some table sizing may look different depending on the viewer. If a sheet opens with row heights that do not fit the content, resize the rows to fit the data.
 ## Future improvements
 
-Auto-tests for this project are going to be added soon.
+Autotests can be further improved (e.g. additional assertions, refactoring)
 
-Ukrainian version of README is going to be added soon.
+Ukrainian version of README may be added
 ## Conclusion
 
-This project demonstrates manual API testing practice, including test documentation, bug reporting, basic regression planning and test reports. It was created as a QA portfolio project to demonstrate testing of API behavior, input validation and overall system responses. 
+This project demonstrates manual and automated API testing. It includes structured test documentation, bug reporting, and API test automation with Python. It was created as a QA portfolio project to demonstrate testing of API behavior, test design and test automation.
