@@ -1,13 +1,16 @@
 import random
 
+from utils.base_builder import BaseBuilder
 from lorem_text import lorem
 from faker import Faker
 
 fake = Faker()
 
-class UserBuilder:
+class UserBuilder(BaseBuilder):
     
     def __init__(self):
+        super().__init__()
+
         self.payload = {
             "name": fake.name(),
             "email": fake.email(),
@@ -30,17 +33,11 @@ class UserBuilder:
     def status(self, status: str):
         self.payload["status"] = status
         return self
-
-    def without(self, field):
-        self.payload.pop(field, None)
-        return self
     
-    def build(self):
-        return self.payload
-    
-class PostBuilder:
+class PostBuilder(BaseBuilder):
 
     def __init__(self):
+        super().__init__()
         self.payload = {
             "title": lorem.words(10),
             "body": lorem.words(20)
@@ -54,16 +51,10 @@ class PostBuilder:
         self.payload["body"] = body
         return self
     
-    def without(self, field):
-        self.payload.pop(field, None)
-        return self
-    
-    def build(self):
-        return self.payload
-    
-class CommentBuilder:
+class CommentBuilder(BaseBuilder):
 
     def __init__(self):
+        super().__init__()
         self.payload = {
             "name": fake.name(),
             "email": fake.email(),
@@ -81,17 +72,11 @@ class CommentBuilder:
     def body(self, body: str):
         self.payload["body"] = body
         return self
-
-    def without(self, field):
-        self.payload.pop(field, None)
-        return self
-
-    def build(self):
-        return self.payload
     
-class TodoBuilder:
+class TodoBuilder(BaseBuilder):
 
     def __init__(self):
+        super().__init__()
         self.payload = {
             "title": lorem.words(15),
             "due_on": fake.iso8601(),
@@ -109,10 +94,3 @@ class TodoBuilder:
     def status(self, status: str):
         self.payload["status"] = status
         return self
-    
-    def without(self, field):
-        self.payload.pop(field, None)
-        return self
-    
-    def build(self):
-        return self.payload
