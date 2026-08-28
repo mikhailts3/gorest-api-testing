@@ -4,9 +4,9 @@ import allure
 from base.base_test import BaseTest
 from datetime import datetime, timezone
 
-from utils.assertions import *
-from utils.payload_builder import *
 from utils.headers_builder import build_headers
+from utils.payload_builder import UserBuilder, TodoBuilder
+from utils.assertions import assert_fields_equal, assert_status_code, assert_todo_response
 
 @allure.suite("Todos module regression")
 @pytest.mark.regression
@@ -16,7 +16,7 @@ class TestTodosRegression(BaseTest):
     @allure.description("Expected result: The server returns HTTP 200 OK and a list of todos in JSON format.\nThis test also covers TR-GOR-2")
     def test_get_all_todos(self, headers):
         resp = self.TodosAPI.get_all_todos(headers)
-        assert resp.status_code == 200
+        assert_status_code(resp, 200)
 
         todo_list = resp.json()
         assert len(todo_list) == 10
@@ -31,8 +31,8 @@ class TestTodosRegression(BaseTest):
         first_page = self.TodosAPI.get_all_todos(headers)
         second_page = self.TodosAPI.get_all_todos(headers, page = 2)
 
-        assert first_page.status_code == 200
-        assert second_page.status_code == 200
+        assert_status_code(first_page, 200)
+        assert_status_code(second_page, 200)
 
         assert len(first_page.json()) == 10
         assert len(second_page.json()) == 10
@@ -46,7 +46,7 @@ class TestTodosRegression(BaseTest):
     @allure.description("Expected result: The server returns HTTP 200 OK and a list of todos in JSON format, the number of todos in response matches the per_page parameter value")
     def test_set_todos_per_page(self, headers):
         resp = self.TodosAPI.get_all_todos(headers, per_page = 30)
-        assert resp.status_code == 200
+        assert_status_code(resp, 200)
 
         todo_list = resp.json()
         assert len(todo_list) == 30
@@ -55,8 +55,7 @@ class TestTodosRegression(BaseTest):
     @allure.description("Expected result: The server returns HTTP 200 OK and a JSON object of the todo.\nThis test also covers TR-GOR-7")
     def test_get_todo_item(self, headers, random_todo_id):
         resp = self.TodosAPI.get_todo(random_todo_id, headers)
-        assert resp.status_code == 200
-
+        assert_status_code(resp, 200)
         assert_todo_response(resp.json())
 
     @allure.title("Get a single TODO item with invalid todo_id")
@@ -64,13 +63,13 @@ class TestTodosRegression(BaseTest):
     @pytest.mark.parametrize("todo_id", [(-1), (0), (999999), ("abcabcabc"), ("$$$$")])
     def test_get_todo_item_with_invalid_todoid(self, headers, todo_id):
         resp = self.TodosAPI.get_todo(todo_id, headers)
-        assert resp.status_code == 404, f"Wrong status code with {todo_id} value"
+        assert_status_code(resp, 404, f"Wrong status code with {todo_id} value")
 
     @allure.title("Get todos for a user")
     @allure.description("Expected result: The server returns HTTP 200 OK and a list of todos for the user in JSON format")
     def test_get_todos_for_user(self, headers, user_with_todos):
         resp = self.TodosAPI.get_user_todos(user_with_todos, headers)
-        assert resp.status_code == 200
+        assert_status_code(resp, 200)
 
         todo_list = resp.json()
         assert isinstance(todo_list, list)
@@ -86,7 +85,7 @@ class TestTodosRegression(BaseTest):
 
         resp = self.TodosAPI.get_user_todos(new_user_id, headers)
         
-        assert resp.status_code == 200
+        assert_status_code(resp, 200)
         assert resp.json() == []
 
     @allure.title("Get todos for a user with invalid user_id")
@@ -94,7 +93,7 @@ class TestTodosRegression(BaseTest):
     @pytest.mark.parametrize("user_id", [(-1), (0), (9999999), ("abcabcabc"), ("$$$$")])
     def test_get_todos_for_user_with_invalid_userid(self, headers, user_id):
         resp = self.TodosAPI.get_user_todos(user_id, headers)
-        assert resp.status_code == 404, f"Wrong status code with {user_id} value"
+        assert_status_code(resp, 404, f"Wrong status code with {user_id} value")
 
     @allure.title("Create a TODO")
     @allure.description("Expected result: The server returns HTTP 201 Created and a JSON object of the created TODO item, this TODO item can be retrieved via GET request")
@@ -102,19 +101,18 @@ class TestTodosRegression(BaseTest):
         body = TodoBuilder().build()
 
         create_todo_resp = self.TodosAPI.create_todo(random_user_id, headers, body)
-        assert create_todo_resp.status_code == 201
+        assert_status_code(create_todo_resp, 201)
         assert_todo_response(create_todo_resp.json())
 
         todo_id = create_todo_resp.json()["id"]
         
         get_todo_resp = self.TodosAPI.get_todo(todo_id, headers)
-        assert get_todo_resp.status_code == 200
+        assert_status_code(get_todo_resp, 200)
 
         created = create_todo_resp.json()
         fetched = get_todo_resp.json()
 
-        for field in ["id", "user_id", "title", "due_on", "status"]:
-            assert created[field] == fetched[field], f"{field} is invalid"
+        assert_fields_equal(fetched, created, ["id", "user_id", "title", "due_on", "status"])
 
     @allure.title("Create a todo with leading/trailing spaces in due_on field")
     @allure.description("Expected result: The server returns HTTP 201 Created and a JSON object of the created TODO, the system trims spaces in the due_on field.\nThe TODO item can be retrieved via GET request")
@@ -128,7 +126,7 @@ class TestTodosRegression(BaseTest):
         body = builder.due_on(due_on_with_spaces).build()
 
         create_todo_resp = self.TodosAPI.create_todo(random_user_id, headers, body)
-        assert create_todo_resp.status_code == 201
+        assert_status_code(create_todo_resp, 201)
 
         created_todo = create_todo_resp.json()
         actual_dt = datetime.fromisoformat(created_todo["due_on"])
@@ -139,7 +137,7 @@ class TestTodosRegression(BaseTest):
         todo_id = created_todo["id"]
 
         get_todo_resp = self.TodosAPI.get_todo(todo_id, headers)
-        assert get_todo_resp.status_code == 200
+        assert_status_code(get_todo_resp, 200)
 
         actual_dt_fetched = datetime.fromisoformat(get_todo_resp.json()["due_on"])
         assert expected_dt.replace(microsecond=0, tzinfo=None) == actual_dt_fetched.replace(microsecond=0, tzinfo=None)
@@ -153,7 +151,7 @@ class TestTodosRegression(BaseTest):
         body = TodoBuilder().status(status).build()
 
         create_todo_resp = self.TodosAPI.create_todo(random_user_id, headers, body)
-        assert create_todo_resp.status_code == 201
+        assert_status_code(create_todo_resp, 201)
 
         created_todo = create_todo_resp.json()
         assert created_todo["status"] == expected
@@ -162,8 +160,7 @@ class TestTodosRegression(BaseTest):
         todo_id = created_todo["id"]
 
         get_user_resp = self.TodosAPI.get_todo(todo_id, headers)
-        assert get_user_resp.status_code == 200
-
+        assert_status_code(get_user_resp, 200)
         assert get_user_resp.json()["status"] == expected
 
     @allure.title("Create a TODO with invalid user_id")
@@ -173,7 +170,7 @@ class TestTodosRegression(BaseTest):
         body = TodoBuilder().build()
         resp = self.TodosAPI.create_todo(user_id, headers, body)
 
-        assert resp.status_code == 404, f"Wrong status code with {user_id} value"
+        assert_status_code(resp, 404, f"Wrong status code with {user_id} value")
 
     @allure.title("Create a TODO without due_on field")
     @allure.description("Expected result: The server returns HTTP 201 Created and a JSON object of the created TODO item, the due_on field is set to null\nThis TODO item can be retrieved via GET request")
@@ -181,21 +178,19 @@ class TestTodosRegression(BaseTest):
         body = TodoBuilder().without("due_on").build()
 
         create_todo_resp = self.TodosAPI.create_todo(random_user_id, headers, body)
-        assert create_todo_resp.status_code == 201
+        assert_status_code(create_todo_resp, 201)
         assert_todo_response(create_todo_resp.json())
 
         todo_id = create_todo_resp.json()["id"]
         
         get_todo_resp = self.TodosAPI.get_todo(todo_id, headers)
-        assert get_todo_resp.status_code == 200
+        assert_status_code(get_todo_resp, 200)
 
         created = create_todo_resp.json()
         fetched = get_todo_resp.json()
 
+        assert_fields_equal(fetched, created, ["id", "user_id", "title", "due_on", "status"])
         assert created["due_on"] is None, "due_on should be None when not provided"
-
-        for field in ["id", "user_id", "title", "due_on", "status"]:
-            assert created[field] == fetched[field], f"{field} is invalid"
 
     @allure.title("Create a TODO with invalid data in title field")
     @allure.description("Expected result: The server returns HTTP 422 Unprocessable Entity and an error message, TODO is not created")
@@ -204,7 +199,7 @@ class TestTodosRegression(BaseTest):
         body = TodoBuilder().title(data).build()
 
         resp = self.TodosAPI.create_todo(random_user_id, headers, body)
-        assert resp.status_code == 422, f"Wrong status code with {data} value"
+        assert_status_code(resp, 422, f"Wrong status code with {data} value")
 
     @allure.title("Create a TODO with UTC time in due_on field")
     @allure.description("Expected result: The server returns HTTP 201 Created and a JSON object of the created TODO item\nThis TODO item can be retrieved via GET request")
@@ -215,22 +210,25 @@ class TestTodosRegression(BaseTest):
         body = TodoBuilder().due_on(utc_str).build()
 
         create_todo_resp = self.TodosAPI.create_todo(random_user_id, headers, body)
-        assert create_todo_resp.status_code == 201
-
+        assert_status_code(create_todo_resp, 201)
         created_todo = create_todo_resp.json()
 
         server_dt = datetime.fromisoformat(created_todo["due_on"])
-        assert server_dt.astimezone(timezone.utc) == utc_dt
+        assert server_dt.astimezone(timezone.utc) == utc_dt, (
+            "The created TODO due_on value does not match the submitted UTC time"
+        )
 
         todo_id = created_todo["id"]
 
         get_todo_resp = self.TodosAPI.get_todo(todo_id, headers)
-        assert get_todo_resp.status_code == 200
-        
+        assert_status_code(get_todo_resp, 200)
+
         fetched_todo = get_todo_resp.json()
         fetched_dt = datetime.fromisoformat(fetched_todo["due_on"])
 
-        assert fetched_dt.astimezone(timezone.utc) == utc_dt
+        assert fetched_dt.astimezone(timezone.utc) == utc_dt, (
+            "The fetched TODO due_on value does not match the submitted UTC time"
+        )
 
     @allure.title("Create a TODO with invalid leap day in due_on field")
     @allure.description("Expected result: The server returns HTTP 201 Created and a JSON object of the created TODO item, the due_on field is set to null\nThis TODO item can be retrieved via GET request")
@@ -238,21 +236,19 @@ class TestTodosRegression(BaseTest):
         body = TodoBuilder().due_on("2025-02-29T00:00:00+05:30").build()
 
         create_todo_resp = self.TodosAPI.create_todo(random_user_id, headers, body)
-        assert create_todo_resp.status_code == 201
+        assert_status_code(create_todo_resp, 201)
         assert_todo_response(create_todo_resp.json())
 
         todo_id = create_todo_resp.json()["id"]
         
         get_todo_resp = self.TodosAPI.get_todo(todo_id, headers)
-        assert get_todo_resp.status_code == 200
+        assert_status_code(get_todo_resp, 200)
 
         created = create_todo_resp.json()
         fetched = get_todo_resp.json()
 
-        assert created["due_on"] is None, "due_on should be None when not provided"
-
-        for field in ["id", "user_id", "title", "due_on", "status"]:
-            assert created[field] == fetched[field], f"{field} is invalid"
+        assert_fields_equal(fetched, created, ["id", "user_id", "title", "due_on", "status"])
+        assert created["due_on"] is None, "due_on should be None (null) when an invalid date is provided"
 
     @allure.title("Create a TODO with invalid date format")
     @allure.description("Expected result: The server returns HTTP 201 Created and a JSON object of the created TODO item, the due_on field is set to null\nThis TODO item can be retrieved via GET request")
@@ -261,21 +257,19 @@ class TestTodosRegression(BaseTest):
         body = TodoBuilder().due_on(data).build()
 
         create_todo_resp = self.TodosAPI.create_todo(random_user_id, headers, body)
-        assert create_todo_resp.status_code == 201
+        assert_status_code(create_todo_resp, 201)
         assert_todo_response(create_todo_resp.json())
 
         todo_id = create_todo_resp.json()["id"]
         
         get_todo_resp = self.TodosAPI.get_todo(todo_id, headers)
-        assert get_todo_resp.status_code == 200
+        assert_status_code(get_todo_resp, 200)
 
         created = create_todo_resp.json()
         fetched = get_todo_resp.json()
 
-        assert created["due_on"] is None, "due_on should be None when not provided"
-
-        for field in ["id", "user_id", "title", "due_on", "status"]:
-            assert created[field] == fetched[field], f"{field} is invalid"
+        assert_fields_equal(fetched, created, ["id", "user_id", "title", "due_on", "status"])
+        assert created["due_on"] is None, "due_on should be None (null) when an invalid date is provided"
 
     @allure.title("Create a TODO with invalid data in due_on field")
     @allure.description("Expected result: The server returns HTTP 201 Created and a JSON object of the created TODO item, the due_on field is set to null\nThis TODO item can be retrieved via GET request")
@@ -284,21 +278,19 @@ class TestTodosRegression(BaseTest):
         body = TodoBuilder().due_on(data).build()
 
         create_todo_resp = self.TodosAPI.create_todo(random_user_id, headers, body)
-        assert create_todo_resp.status_code == 201
+        assert_status_code(create_todo_resp, 201)
         assert_todo_response(create_todo_resp.json())
 
         todo_id = create_todo_resp.json()["id"]
         
         get_todo_resp = self.TodosAPI.get_todo(todo_id, headers)
-        assert get_todo_resp.status_code == 200
+        assert_status_code(get_todo_resp, 200)
 
         created = create_todo_resp.json()
         fetched = get_todo_resp.json()
 
-        assert created["due_on"] is None, "due_on should be None when not provided"
-
-        for field in ["id", "user_id", "title", "due_on", "status"]:
-            assert created[field] == fetched[field], f"{field} is invalid"
+        assert_fields_equal(fetched, created, ["id", "user_id", "title", "due_on", "status"])
+        assert created["due_on"] is None, "due_on should be None (null) when an invalid date is provided"
 
     @allure.title("Create a TODO with invalid data in status field")
     @allure.description("Expected result: The server returns HTTP 422 Unprocessable Entity and an error message, TODO is not created")
@@ -307,13 +299,13 @@ class TestTodosRegression(BaseTest):
         body = TodoBuilder().status(data).build()
 
         resp = self.TodosAPI.create_todo(random_user_id, headers, body)
-        assert resp.status_code == 422, f"Wrong status code with {data} value"
+        assert_status_code(resp, 422, f"Wrong status code with {data} value")
 
     @allure.title("Create a TODO without request body")
     @allure.description("Expected result: The server returns HTTP 422 Unprocessable Entity and an error message, TODO is not created")
     def test_create_todo_without_request_body(self, headers, random_user_id):
         resp = self.TodosAPI.create_todo(random_user_id, headers, body=None)
-        assert resp.status_code == 422
+        assert_status_code(resp, 422)
 
     @allure.title("Create a TODO with malformed JSON")
     @allure.description("Expected result: The server returns HTTP 400 Bad Request and an error message, TODO item is not created")
@@ -321,7 +313,7 @@ class TestTodosRegression(BaseTest):
         body = "'title': 'invalid title'}"
 
         resp = self.TodosAPI.create_todo_raw(random_user_id, headers, body)
-        assert resp.status_code == 400
+        assert_status_code(resp, 400)
 
     @allure.title("Create a TODO with invalid authorization")
     @allure.description("Expected result: The server returns HTTP 401 Unauthorized, the TODO is not created.\nThis test covers both tests, TR-GOR-24 and TR-GOR-25")
@@ -331,350 +323,329 @@ class TestTodosRegression(BaseTest):
         body = TodoBuilder().build()
 
         resp = self.TodosAPI.create_todo(random_user_id, headers, body)
-        assert resp.status_code == 401, f"Wrong status code with {data} value"
+        assert_status_code(resp, 401, f"Wrong status code with {data} value")
 
     @allure.title("Update a TODO")
     @allure.description("Expected result: The server returns HTTP 200 OK and a JSON object of updated TODO item\nThe existing TODO item is updated and can be retrieved via GET request")
-    def test_full_todo_update(self, headers, random_todo_id):
+    def test_put_todo(self, headers, random_todo_id):
         body = TodoBuilder().build()
 
-        update_todo_resp = self.TodosAPI.full_update_todo(random_todo_id, headers, body)
-        assert update_todo_resp.status_code == 200
+        update_todo_resp = self.TodosAPI.update_todo(random_todo_id, headers, body)
+        assert_status_code(update_todo_resp, 200)
         assert_todo_response(update_todo_resp.json())
 
         updated_todo = self.TodosAPI.get_todo(random_todo_id, headers).json()
 
-        assert updated_todo["title"] == body["title"]
+        assert_fields_equal(body, updated_todo, ["title", "status"])
         assert updated_todo["due_on"] is not None
-        assert updated_todo["status"] == body["status"]
 
     @allure.title("Update a TODO with identical body")
     @allure.description("Expected result: The server returns HTTP 200 OK and a JSON object of the TODO item\nThe TODO item data is not updated and can be retrieved via GET request")
-    def test_full_todo_update_idempotence(self, headers, random_todo_id):
+    def test_put_todo_update_idempotence(self, headers, random_todo_id):
         body = TodoBuilder().build()
 
-        update_todo_resp = self.TodosAPI.full_update_todo(random_todo_id, headers, body)
-        assert update_todo_resp.status_code == 200
+        update_todo_resp = self.TodosAPI.update_todo(random_todo_id, headers, body)
+        assert_status_code(update_todo_resp, 200)
         assert_todo_response(update_todo_resp.json())
 
         todo_before = self.TodosAPI.get_todo(random_todo_id, headers).json()
 
-        update_todo_resp_2 = self.TodosAPI.full_update_todo(random_todo_id, headers, body)
-        assert update_todo_resp_2.status_code == 200
+        update_todo_resp_2 = self.TodosAPI.update_todo(random_todo_id, headers, body)
+        assert_status_code(update_todo_resp_2, 200)
         assert_todo_response(update_todo_resp_2.json())
 
         todo_after = self.TodosAPI.get_todo(random_todo_id, headers).json()
 
-        for field in ["id", "user_id", "title", "due_on", "status"]:
-            assert todo_before[field] == todo_after[field], f"{field} is invalid"
+        assert_fields_equal(todo_after, todo_before, ["id", "user_id", "title", "due_on", "status"])
 
     @allure.title("Update a todo with leading/trailing spaces in status field")
     @allure.description("Expected result: The server returns HTTP 200 OK and a JSON object of the updated TODO, the system trims spaces in the status field.\nThe TODO item can be retrieved via GET request")
-    def test_full_todo_update_with_spaces_in_status(self, headers, random_todo_id):
+    def test_put_todo_with_spaces_in_status(self, headers, random_todo_id):
         status = " inactive "
         expected = status.strip()
 
         body = TodoBuilder().status(status).build()
 
-        update_todo_resp = self.TodosAPI.full_update_todo(random_todo_id, headers, body)
-        assert update_todo_resp.status_code == 200
+        update_todo_resp = self.TodosAPI.update_todo(random_todo_id, headers, body)
+        assert_status_code(update_todo_resp, 200)
 
         updated_todo = update_todo_resp.json()
         assert updated_todo["status"] == expected
         assert_todo_response(updated_todo)
 
         get_user_resp = self.TodosAPI.get_todo(random_todo_id, headers)
-        assert get_user_resp.status_code == 200
-
+        assert_status_code(get_user_resp, 200)
         assert get_user_resp.json()["status"] == expected
 
     @allure.title("Update a TODO with invalid todo_id")
     @allure.description("Expected result: The server returns HTTP 404 Not Found and an error message")
     @pytest.mark.parametrize("todo_id", [(-1), (0), (999999), ("abcabcabc"), ("$$$$")])
-    def test_full_todo_update_with_invalid_todoid(self, headers, todo_id):
+    def test_put_todo_with_invalid_todoid(self, headers, todo_id):
         body = TodoBuilder().build()
-        resp = self.TodosAPI.full_update_todo(todo_id, headers, body)
+        resp = self.TodosAPI.update_todo(todo_id, headers, body)
 
-        assert resp.status_code == 404, f"Wrong status code with {todo_id} value"
+        assert_status_code(resp, 404, f"Wrong status code with {todo_id} value")
 
     @allure.title("Update a TODO with invalid data in title field")
     @allure.description("Expected result: The server returns HTTP 422 Unprocessable Entity and an error message, TODO is not updated")
     @pytest.mark.parametrize("data", [(-1), (999999), (""), (" "), (None), (True), (False)])
-    def test_full_todo_update_with_invalid_title(self, headers, random_todo_id, data):
+    def test_put_todo_with_invalid_title(self, headers, random_todo_id, data):
         body = TodoBuilder().title(data).build()
 
         todo_before = self.TodosAPI.get_todo(random_todo_id, headers).json()
 
-        update_todo_resp = self.TodosAPI.full_update_todo(random_todo_id, headers, body)
-        assert update_todo_resp.status_code == 422
-
+        update_todo_resp = self.TodosAPI.update_todo(random_todo_id, headers, body)
+        assert_status_code(update_todo_resp, 422)
+    
         get_todo_resp = self.TodosAPI.get_todo(random_todo_id, headers)
-        assert get_todo_resp.status_code == 200
+        assert_status_code(get_todo_resp, 200)
         assert_todo_response(get_todo_resp.json())
 
         todo_after = get_todo_resp.json()
 
-        for field in ["id", "user_id", "title", "due_on", "status"]:
-            assert todo_before[field] == todo_after[field], f"{field} is invalid"
+        assert_fields_equal(todo_after, todo_before, ["id", "user_id", "title", "due_on", "status"])
 
     @allure.title("Update a TODO with invalid leap day in due_on field")
     @allure.description("Expected result: The server returns HTTP 200 OK and a JSON object of the updated TODO item, the due_on field is set to null\nThis TODO item can be retrieved via GET request")
-    def test_full_todo_update_with_invalid_leap_day(self, headers, random_todo_id):
+    def test_put_todo_with_invalid_leap_day(self, headers, random_todo_id):
         body = TodoBuilder().due_on("2025-02-29T00:00:00+05:30").build()
 
-        update_todo_resp = self.TodosAPI.full_update_todo(random_todo_id, headers, body)
-        assert update_todo_resp.status_code == 200
+        update_todo_resp = self.TodosAPI.update_todo(random_todo_id, headers, body)
+        assert_status_code(update_todo_resp, 200)
         assert_todo_response(update_todo_resp.json())
         
         get_todo_resp = self.TodosAPI.get_todo(random_todo_id, headers)
-        assert get_todo_resp.status_code == 200
+        assert_status_code(get_todo_resp, 200)
         assert_todo_response(get_todo_resp.json())
 
         updated_todo = get_todo_resp.json()
 
-        assert updated_todo["due_on"] is None, "due_on should be None for invalid value"
-
-        assert updated_todo["title"] == body["title"]
-        assert updated_todo["status"] == body["status"]
+        assert_fields_equal(updated_todo, body, ["title", "status"])
+        assert updated_todo["due_on"] is None, "due_on should be None (null) when an invalid date is provided"
 
     @allure.title("Update a TODO with invalid date format")
     @allure.description("Expected result: The server returns HTTP 200 OK and a JSON object of the updated TODO item, the due_on field is set to null\nThis TODO item can be retrieved via GET request")
     @pytest.mark.parametrize("data", [("15-11-2026"), ("15/11/2026"), ("November 15, 2026"), ("12-2026-24")])
-    def test_full_todo_update_with_invalid_date_format(self, headers, random_todo_id, data):
+    def test_put_todo_with_invalid_date_format(self, headers, random_todo_id, data):
         body = TodoBuilder().due_on(data).build()
 
-        update_todo_resp = self.TodosAPI.full_update_todo(random_todo_id, headers, body)
-        assert update_todo_resp.status_code == 200
+        update_todo_resp = self.TodosAPI.update_todo(random_todo_id, headers, body)
+        assert_status_code(update_todo_resp, 200)
         assert_todo_response(update_todo_resp.json())
         
         get_todo_resp = self.TodosAPI.get_todo(random_todo_id, headers)
-        assert get_todo_resp.status_code == 200
+        assert_status_code(get_todo_resp, 200)
         assert_todo_response(get_todo_resp.json())
 
         updated_todo = get_todo_resp.json()
 
-        assert updated_todo["due_on"] is None, "due_on should be None for invalid value"
-
-        assert updated_todo["title"] == body["title"]
-        assert updated_todo["status"] == body["status"]
+        assert_fields_equal(updated_todo, body, ["title", "status"])
+        assert updated_todo["due_on"] is None, "due_on should be None (null) when an invalid date is provided"
 
     @allure.title("Update a TODO with invalid data in due_on field")
     @allure.description("Expected result: The server returns HTTP 200 OK and a JSON object of the updated TODO item, the due_on field is set to null\nThis TODO item can be retrieved via GET request")
     @pytest.mark.parametrize("data", [(-1), (0), (999999), ("abcabcabc"), (""), (" "), (True), (False), ("01-2001"), ("00-00-0000"), ("99-99-9999")])
-    def test_full_todo_update_with_invalid_due_on(self, headers, random_todo_id, data):
+    def test_put_todo_with_invalid_due_on(self, headers, random_todo_id, data):
         body = TodoBuilder().due_on(data).build()
 
-        update_todo_resp = self.TodosAPI.full_update_todo(random_todo_id, headers, body)
-        assert update_todo_resp.status_code == 200
+        update_todo_resp = self.TodosAPI.update_todo(random_todo_id, headers, body)
+        assert_status_code(update_todo_resp, 200)
         assert_todo_response(update_todo_resp.json())
         
         get_todo_resp = self.TodosAPI.get_todo(random_todo_id, headers)
-        assert get_todo_resp.status_code == 200
+        assert_status_code(get_todo_resp, 200)
         assert_todo_response(get_todo_resp.json())
 
         updated_todo = get_todo_resp.json()
 
-        assert updated_todo["due_on"] is None, "due_on should be None for invalid value"
-
-        assert updated_todo["title"] == body["title"]
-        assert updated_todo["status"] == body["status"]
+        assert_fields_equal(updated_todo, body, ["title", "status"])
+        assert updated_todo["due_on"] is None, "due_on should be None (null) when an invalid date is provided"
 
     @allure.title("Update a TODO with invalid data in status field")
     @allure.description("Expected result: The server returns HTTP 422 Unprocessable Entity and an error message, TODO is not updated")
     @pytest.mark.parametrize("data", [(-1), (999999), (""), (" "), (None), (True), (False)])
-    def test_full_todo_update_with_invalid_status(self, headers, random_todo_id, data):
+    def test_put_todo_with_invalid_status(self, headers, random_todo_id, data):
         body = TodoBuilder().status(data).build()
 
         todo_before = self.TodosAPI.get_todo(random_todo_id, headers).json()
 
-        update_todo_resp = self.TodosAPI.full_update_todo(random_todo_id, headers, body)
-        assert update_todo_resp.status_code == 422
+        update_todo_resp = self.TodosAPI.update_todo(random_todo_id, headers, body)
+        assert_status_code(update_todo_resp, 422)
 
         get_todo_resp = self.TodosAPI.get_todo(random_todo_id, headers)
-        assert get_todo_resp.status_code == 200
+        assert_status_code(get_todo_resp, 200)
         assert_todo_response(get_todo_resp.json())
 
         todo_after = get_todo_resp.json()
 
-        for field in ["id", "user_id", "title", "due_on", "status"]:
-            assert todo_before[field] == todo_after[field], f"{field} is invalid"
+        assert_fields_equal(todo_after, todo_before, ["id", "user_id", "title", "due_on", "status"])
 
     @allure.title("Update a TODO without request body")
     @allure.description("Expected result: The TODO is not updated, the server returns 200 OK, and the previous data remains unchanged")
-    def test_full_todo_update_without_body(self, headers, random_todo_id):
+    def test_put_todo_without_body(self, headers, random_todo_id):
         todo_before = self.TodosAPI.get_todo(random_todo_id, headers).json()
 
-        update_todo_resp = self.TodosAPI.full_update_todo(random_todo_id, headers, body=None)
-        assert update_todo_resp.status_code == 200
+        update_todo_resp = self.TodosAPI.update_todo(random_todo_id, headers, body=None)
+        assert_status_code(update_todo_resp, 200)
 
         get_todo_resp = self.TodosAPI.get_todo(random_todo_id, headers)
-        assert get_todo_resp.status_code == 200
+        assert_status_code(get_todo_resp, 200)
         assert_todo_response(get_todo_resp.json())
 
         todo_after = get_todo_resp.json()
 
-        for field in ["id", "user_id", "title", "due_on", "status"]:
-            assert todo_before[field] == todo_after[field], f"{field} is invalid"
+        assert_fields_equal(todo_after, todo_before, ["id", "user_id", "title", "due_on", "status"])
 
     @allure.title("Update a TODO with invalid authorization")
     @allure.description("Expected result: The server returns HTTP 401 Unauthorized, the TODO is not updated.\nThis test covers both tests, TR-GOR-36 and TR-GOR-37")
     @pytest.mark.parametrize("data", [(None), ("kdfkewfk2kgfmksdwfoii239iofsmfqwdgmewmgkewgkdjudhsj1m86tm28t2kg")])
-    def test_full_todo_update_with_invalid_auth(self, headers, public_random_todo_id, data):
+    def test_put_todo_with_invalid_auth(self, headers, public_random_todo_id, data):
         invalid_headers = build_headers(token=data)
         body = TodoBuilder().build()
 
         todo_before = self.TodosAPI.get_todo(public_random_todo_id, headers).json()
 
-        update_todo_resp = self.TodosAPI.full_update_todo(public_random_todo_id, invalid_headers, body)
-        assert update_todo_resp.status_code == 401
+        update_todo_resp = self.TodosAPI.update_todo(public_random_todo_id, invalid_headers, body)
+        assert_status_code(update_todo_resp, 401)
 
         get_todo_resp = self.TodosAPI.get_todo(public_random_todo_id, headers)
-        assert get_todo_resp.status_code == 200
+        assert_status_code(get_todo_resp, 200)
         assert_todo_response(get_todo_resp.json())
 
         todo_after = get_todo_resp.json()
 
-        for field in ["id", "user_id", "title", "due_on", "status"]:
-            assert todo_before[field] == todo_after[field], f"{field} is invalid"
+        assert_fields_equal(todo_after, todo_before, ["id", "user_id", "title", "due_on", "status"])
 
     @allure.title("Update a TODO partially")
     @allure.description("Expected result: The server returns HTTP 200 OK and a JSON object of updated TODO item, only the specified fields are updated.\nThe updated TODO can be retrieved via GET request")
-    def test_part_todo_update(self, headers, random_todo_id):
+    def test_patch_todo(self, headers, random_todo_id):
         body = {"title": "TODO item title 1"}
 
         random_todo = self.TodosAPI.get_todo(random_todo_id, headers).json()
 
-        update_todo_resp = self.TodosAPI.part_update_todo(random_todo_id, headers, body)
-        assert update_todo_resp.status_code == 200
+        update_todo_resp = self.TodosAPI.patch_todo(random_todo_id, headers, body)
+        assert_status_code(update_todo_resp, 200)
         assert_todo_response(update_todo_resp.json())
 
         updated_todo = self.TodosAPI.get_todo(random_todo_id, headers).json()
 
         assert updated_todo["title"] == body["title"]
-
-        for field in ["id", "user_id", "due_on", "status"]:
-            assert updated_todo[field] == random_todo[field], f"{field} is invalid"
+        assert_fields_equal(random_todo, updated_todo, ["id", "user_id", "due_on", "status"])
 
     @allure.title("Update a TODO with invalid todo_id partially")
     @allure.description("Expected result: The server returns HTTP 404 Not Found and an error message")
     @pytest.mark.parametrize("todo_id", [(-1), (0), (999999), ("abcabcabc"), ("$$$$")])
-    def test_part_todo_update_with_invalid_todoid(self, headers, todo_id):
+    def test_patch_todo_with_invalid_todoid(self, headers, todo_id):
         body = TodoBuilder().without("due_on").without("status").build()
-        resp = self.TodosAPI.part_update_todo(todo_id, headers, body)
+        resp = self.TodosAPI.patch_todo(todo_id, headers, body)
 
-        assert resp.status_code == 404, f"Wrong status code with {todo_id} value"
+        assert_status_code(resp, 404, f"Wrong status code with {todo_id} value")
 
     @allure.title("Update a TODO partially with invalid date format")
     @allure.description("Expected result: The server returns HTTP 200 OK and a JSON object of the updated TODO item, the due_on field is set to null\nThis TODO item can be retrieved via GET request")
     @pytest.mark.parametrize("data", [("15-11-2026"), ("15/11/2026"), ("November 15, 2026"), ("12-2026-24")])
-    def test_part_todo_update_with_invalid_date_format(self, headers, random_todo_id, data):
+    def test_patch_todo_with_invalid_date_format(self, headers, random_todo_id, data):
         body = TodoBuilder().without("title").due_on(data).without("status").build()
 
         todo_before = self.TodosAPI.get_todo(random_todo_id, headers).json()
 
-        update_todo_resp = self.TodosAPI.part_update_todo(random_todo_id, headers, body)
-        assert update_todo_resp.status_code == 200
+        update_todo_resp = self.TodosAPI.patch_todo(random_todo_id, headers, body)
+        assert_status_code(update_todo_resp, 200)
         assert_todo_response(update_todo_resp.json())
         
         get_todo_resp = self.TodosAPI.get_todo(random_todo_id, headers)
-        assert get_todo_resp.status_code == 200
+        assert_status_code(get_todo_resp, 200)
         assert_todo_response(get_todo_resp.json())
 
         todo_after = get_todo_resp.json()
 
-        assert todo_after["due_on"] is None, "due_on should be None for invalid value"
-
-        for field in ["id", "user_id", "title", "status"]:
-            assert todo_before[field] == todo_after[field], f"{field} is invalid"
+        assert_fields_equal(todo_after, todo_before, ["id", "user_id", "title", "status"])
+        assert todo_after["due_on"] is None, "due_on should be None (null) when an invalid date is provided"
 
     @allure.title("Update a TODO with invalid data in due_on field partially")
     @allure.description("Expected result: The server returns HTTP 200 OK and a JSON object of the updated TODO item, the due_on field is set to null\nThis TODO item can be retrieved via GET request")
     @pytest.mark.parametrize("data", [(-1), (0), (999999), ("abcabcabc"), (""), (" "), (True), (False), ("01-2001"), ("00-00-0000"), ("99-99-9999")])
-    def test_part_todo_update_with_invalid_due_on(self, headers, random_todo_id, data):
+    def test_patch_todo_with_invalid_due_on(self, headers, random_todo_id, data):
         body = TodoBuilder().without("title").due_on(data).without("status").build()
 
         todo_before = self.TodosAPI.get_todo(random_todo_id, headers).json()
 
-        update_todo_resp = self.TodosAPI.part_update_todo(random_todo_id, headers, body)
-        assert update_todo_resp.status_code == 200
+        update_todo_resp = self.TodosAPI.patch_todo(random_todo_id, headers, body)
+        assert_status_code(update_todo_resp, 200)
         assert_todo_response(update_todo_resp.json())
         
         get_todo_resp = self.TodosAPI.get_todo(random_todo_id, headers)
-        assert get_todo_resp.status_code == 200
+        assert_status_code(get_todo_resp, 200)
         assert_todo_response(get_todo_resp.json())
 
         todo_after = get_todo_resp.json()
 
-        assert todo_after["due_on"] is None, "due_on should be None for invalid value"
-
-        for field in ["id", "user_id", "title", "status"]:
-            assert todo_before[field] == todo_after[field], f"{field} is invalid"
+        assert_fields_equal(todo_after, todo_before, ["id", "user_id", "title", "status"])
+        assert todo_after["due_on"] is None, "due_on should be None (null) when an invalid date is provided"
 
     @allure.title("Update a TODO partially without request body")
     @allure.description("Expected result: The TODO is not updated, the server returns 200 OK, and the previous data remains unchanged")
-    def test_part_todo_update_without_body(self, headers, random_todo_id):
+    def test_patch_todo_without_body(self, headers, random_todo_id):
         todo_before = self.TodosAPI.get_todo(random_todo_id, headers).json()
 
-        update_todo_resp = self.TodosAPI.part_update_todo(random_todo_id, headers, body=None)
-        assert update_todo_resp.status_code == 200
+        update_todo_resp = self.TodosAPI.patch_todo(random_todo_id, headers, body=None)
+        assert_status_code(update_todo_resp, 200)
 
         get_todo_resp = self.TodosAPI.get_todo(random_todo_id, headers)
-        assert get_todo_resp.status_code == 200
+        assert_status_code(get_todo_resp, 200)
         assert_todo_response(get_todo_resp.json())
 
         todo_after = get_todo_resp.json()
 
-        for field in ["id", "user_id", "title", "due_on", "status"]:
-            assert todo_before[field] == todo_after[field], f"{field} is invalid"
+        assert_fields_equal(todo_after, todo_before, ["id", "user_id", "title", "due_on", "status"])
 
     @allure.title("Update a TODO partially with invalid authorization")
     @allure.description("Expected result: The server returns HTTP 401 Unauthorized, the TODO is not updated.\nThis test covers both tests, TR-GOR-43 and TR-GOR-44")
     @pytest.mark.parametrize("data", [(None), ("kdfkewfk2kgfmksdwfoii239iofsmfqwdgmewmgkewgkdjudhsj1m86tm28t2kg")])
-    def test_part_todo_update_with_invalid_auth(self, headers, public_random_todo_id, data):
+    def test_patch_todo_with_invalid_auth(self, headers, public_random_todo_id, data):
         invalid_headers = build_headers(token=data)
         body = TodoBuilder().without("due_on").without("status").build()
 
         todo_before = self.TodosAPI.get_todo(public_random_todo_id, headers).json()
 
-        update_todo_resp = self.TodosAPI.part_update_todo(public_random_todo_id, invalid_headers, body)
-        assert update_todo_resp.status_code == 401
+        update_todo_resp = self.TodosAPI.patch_todo(public_random_todo_id, invalid_headers, body)
+        assert_status_code(update_todo_resp, 401)
 
         get_todo_resp = self.TodosAPI.get_todo(public_random_todo_id, headers)
-        assert get_todo_resp.status_code == 200
+        assert_status_code(get_todo_resp, 200)
         assert_todo_response(get_todo_resp.json())
 
         todo_after = get_todo_resp.json()
 
-        for field in ["id", "user_id", "title", "due_on", "status"]:
-            assert todo_before[field] == todo_after[field], f"{field} is invalid"
+        assert_fields_equal(todo_after, todo_before, ["id", "user_id", "title", "due_on", "status"])
 
     @allure.title("Delete a TODO")
     @allure.description("Expected result: The server returns HTTP 204 No Content, the TODO is deleted, and it cannot be retrieved via GET request.")
     def test_delete_todo(self, headers, random_todo_id):
         resp = self.TodosAPI.delete_todo(random_todo_id, headers)
-        assert resp.status_code == 204
+        assert_status_code(resp, 204)
 
         deleted_todo = self.TodosAPI.get_todo(random_todo_id, headers)
-        assert deleted_todo.status_code == 404
+        assert_status_code(deleted_todo, 404)
 
     @allure.title("Delete the same TODO multiple times")
     @allure.description("Expected result: The server returns HTTP 204 No Content, on the second try server returns 404 Not Found\nThe TODO item is deleted and cannot be retrieved via GET request")
     def test_delete_todo_idempotence(self, headers, random_todo_id):
         delete_todo_resp = self.TodosAPI.delete_todo(random_todo_id, headers)
-        assert delete_todo_resp.status_code == 204
-
         delete_todo_resp_2 = self.TodosAPI.delete_todo(random_todo_id, headers)
-        assert delete_todo_resp_2.status_code == 404
+
+        assert_status_code(delete_todo_resp, 204)
+        assert_status_code(delete_todo_resp_2, 404)
 
         deleted_todo = self.TodosAPI.get_todo(random_todo_id, headers)
-        assert deleted_todo.status_code == 404
+        assert_status_code(deleted_todo, 404)
 
     @allure.title("Delete a TODO with invalid todo_id")
     @allure.description("Expected result: The server returns HTTP 404 Not Found and an error message")
     @pytest.mark.parametrize("todo_id", [(-1), (0), (999999), ("abcabcabc"), ("$$$$")])
     def test_delete_todo_with_invalid_todoid(self, headers, todo_id):
         resp = self.TodosAPI.delete_todo(todo_id, headers)
-        assert resp.status_code == 404, f"Wrong status code with {todo_id} value"
+        assert_status_code(resp, 404, f"Wrong status code with {todo_id} value")
 
     @allure.title("Delete a TODO with invalid authorization")
     @allure.description("Expected result: The server returns HTTP 401 Unauthorized, the TODO item is not deleted\nThis test covers both tests, TR-GOR-48 and TR-GOR-49")
@@ -685,13 +656,12 @@ class TestTodosRegression(BaseTest):
         todo_before = self.TodosAPI.get_todo(public_random_todo_id, headers).json()
 
         delete_todo_resp = self.TodosAPI.delete_todo(public_random_todo_id, invalid_headers)
-        assert delete_todo_resp.status_code == 401
+        assert_status_code(delete_todo_resp, 401)
 
         get_todo_resp = self.TodosAPI.get_todo(public_random_todo_id, headers)
-        assert get_todo_resp.status_code == 200
+        assert_status_code(get_todo_resp, 200)
         assert_todo_response(get_todo_resp.json())
 
         todo_after = get_todo_resp.json()
 
-        for field in ["id", "user_id", "title", "due_on", "status"]:
-            assert todo_before[field] == todo_after[field], f"{field} is invalid"
+        assert_fields_equal(todo_after, todo_before, ["id", "user_id", "title", "due_on", "status"])
