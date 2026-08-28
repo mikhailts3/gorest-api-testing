@@ -18,7 +18,7 @@ PER_PAGE = 30
 @pytest.fixture(autouse=True)
 def delay_after_test():
     yield
-    time.sleep(3)
+    time.sleep(2)
 
 @pytest.fixture(scope="session")
 def headers():
