@@ -110,6 +110,3 @@ allure serve allure-results
 This is the recommended way to analyze results, as it provides structured and detailed report about test-run
 
 It is recommended to use Allure Report **V2**, you can get it here: [link](https://allurereport.org/docs/v2/install/)
-## Notes
-
-Autotests can be further improved (e.g. additional assertions, refactoring)

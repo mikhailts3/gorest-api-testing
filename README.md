@@ -100,11 +100,17 @@ You can read more about autotests in `autotests` folder.
 ## Notes
 
 Checklists were originally created in Google Sheets, because of that some table sizing may look different depending on the viewer. If a sheet opens with row heights that do not fit the content, resize the rows to fit the data.
-## Future improvements
+## Project improvements
 
-Autotests can be further improved (e.g. additional assertions, refactoring)
+The project is considered complete and is unlikely to receive any major updates.
 
-Ukrainian version of README may be added
-## Conclusion
+The automation project was refactored to improve readability, reduce duplication, and make test failures easier to understand:
+- Added `assert_status_code` helper function and implemented it throughout the tests
+- Added `BaseBuilder` class to reduce duplicated behavior in payload builders
+- Added `assert_fields_equal` to compare selected fields between two resources
+- Renamed some test methods to make their purpose clearer
+- Renamed some API client methods for more consistent naming
+- Reduced the delay between tests in `autotests/conftest.py` after confirming that the shorter delay works reliably
+- Added `autotests/pytest.ini` to register the `smoke` and `regression` markers and remove related warnings
 
-This project demonstrates manual and automated API testing. It includes structured test documentation, bug reporting, and API test automation with Python. It was created as a QA portfolio project to demonstrate testing of API behavior, test design and test automation.
+The project also received smaller cosmetic and readability improvements in the test files and utilities.
