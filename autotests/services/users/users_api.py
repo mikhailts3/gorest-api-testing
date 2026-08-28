@@ -22,15 +22,15 @@ class UsersAPI(BaseRequest):
         return self.post_raw("/users", headers, body)
 
     @allure.step("Update a user (full update)")
-    def full_update_user(self, user_id, headers, body):
+    def update_user(self, user_id, headers, body):
         return self.put(f"/users/{user_id}", headers, body)
 
     @allure.step("Update a user (full update) with raw body")
-    def full_update_user_raw(self, user_id, headers, body):
+    def update_user_raw(self, user_id, headers, body):
         return self.put_raw(f"/users/{user_id}", headers, body)
 
     @allure.step("Update a user (partial update)")
-    def part_update_user(self, user_id, headers, body):
+    def patch_user(self, user_id, headers, body):
         return self.patch(f"/users/{user_id}", headers, body)
 
     @allure.step("Delete a user")

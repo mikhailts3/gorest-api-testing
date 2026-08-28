@@ -26,11 +26,11 @@ class TodosAPI(BaseRequest):
         return self.post_raw(f"/users/{user_id}/todos", headers, body)
 
     @allure.step("Update a TODO (full update)")
-    def full_update_todo(self, todo_id, headers, body):
+    def update_todo(self, todo_id, headers, body):
         return self.put(f"/todos/{todo_id}", headers, body)
 
     @allure.step("Update a TODO (partial update)")
-    def part_update_todo(self, todo_id, headers, body):
+    def patch_todo(self, todo_id, headers, body):
         return self.patch(f"/todos/{todo_id}", headers, body)
 
     @allure.step("Delete a TODO")

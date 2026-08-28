@@ -26,11 +26,11 @@ class PostsAPI(BaseRequest):
         return self.post_raw(f"/users/{user_id}/posts", headers, body)
 
     @allure.step("Update a post (full update)")
-    def full_update_post(self, post_id, headers, body):
+    def update_post(self, post_id, headers, body):
         return self.put(f"/posts/{post_id}", headers, body)
 
     @allure.step("Update a post (partial update)")
-    def part_update_post(self, post_id, headers, body):
+    def patch_post(self, post_id, headers, body):
         return self.patch(f"/posts/{post_id}", headers, body)
 
     @allure.step("Delete a post")

@@ -26,15 +26,15 @@ class CommentsAPI(BaseRequest):
         return self.post_raw(f"/posts/{post_id}/comments", headers, body)
 
     @allure.step("Update a comment (full update)")
-    def full_update_comment(self, comment_id, headers, body):
+    def update_comment(self, comment_id, headers, body):
         return self.put(f"/comments/{comment_id}", headers, body)
 
     @allure.step("Update a comment (full update) with raw body")
-    def full_update_comment_raw(self, comment_id, headers, body):
+    def update_comment_raw(self, comment_id, headers, body):
         return self.put_raw(f"/comments/{comment_id}", headers, body)
 
     @allure.step("Update a comment (partial update)")
-    def part_update_comment(self, comment_id, headers, body):
+    def patch_comment(self, comment_id, headers, body):
         return self.patch(f"/comments/{comment_id}", headers, body)
 
     @allure.step("Delete a comment")
